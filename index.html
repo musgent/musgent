@@ -193,7 +193,7 @@
         <span id="countdown">Counting down…</span>
       </div>
 
-      <div class="progress-row"><span>Minted so far</span><span><b id="mintedCount">…</b> / 20,000 shares</span></div>
+      <div class="progress-row"><span id="progressLabel">Minted so far</span><span><b id="mintedCount">…</b> <span id="progressSuffix">/ 20,000 shares</span></span></div>
       <div class="bar" role="progressbar" aria-label="Shares minted toward pool opening" aria-valuemin="0" aria-valuemax="20000" aria-valuenow="0" id="progressBar"><div id="progressFill"></div></div>
       <p class="bar-note" id="progressNote">Pool opens at 20,000 shares. LP is burned — liquidity locked forever.</p>
 
@@ -297,7 +297,7 @@
     </details>
     <details>
       <summary>Can I still mint after the pool opens?</summary>
-      <p>Yes. Phase 2 minting costs 0.004 BNB per share and gives you tokens worth exactly that at the live pool price — if the price rises you get fewer tokens, if it falls you get more. The pool also accrues extra tokens equal to 0.1× what you receive. Minting stops for good when total supply would pass 100B.</p>
+      <p>Yes. Phase 2 minting costs 0.004 BNB per share and gives you tokens worth exactly that at the live pool price — if the price rises you get fewer tokens, if it falls you get more. The pool also accrues extra tokens equal to 0.1× what you receive. Minting stops for good when total supply would pass 100B — and once the pool is open, the mint card above shows live what percentage of that 100B supply is still left to mint.</p>
     </details>
     <details>
       <summary>When can I mint?</summary>
@@ -341,12 +341,13 @@
     mintStart: 1798819200, /* 2027-01-01 16:00 UTC */
     poolOpenShares: 20000, maxPerWallet: 10,
     prePriceWei: 2500000000000000n, postPriceWei: 4000000000000000n,
-    tokensPerShare: 50000
+    tokensPerShare: 50000,
+    maxSupplyWei: 100000000000n * 1000000000000000000n /* 100B MUSGENT, 18 decimals */
   };
   var SEL = { totalMinted:"0xa2309ff8", poolOpen:"0x6c1fc9c5", currentPrice:"0x9d1b464a",
-              quoteTokens:"0x2c9115c7" };
+              quoteTokens:"0x2c9115c7", totalSupply:"0x18160ddd" };
 
-  var state = { shares:1, totalMinted:null, poolOpen:false,
+  var state = { shares:1, totalMinted:null, poolOpen:false, totalSupplyWei:null,
                 priceWei:CONFIG.prePriceWei, receiveText:null };
   var $ = function(id){ return document.getElementById(id); };
 
@@ -357,6 +358,25 @@
     return s === "" ? "0" : s;
   }
   function pad32(hex){ return hex.replace(/^0x/,"").padStart(64,"0"); }
+
+  /* Supply left to mint, from the token's live totalSupply() vs the 100B cap.
+     Percent is computed in BigInt (supply wei exceeds Number precision) and
+     shown to 4 decimals, since one phase-2 mint moves it by ~0.0001%. */
+  function supplyStats(){
+    if (state.totalSupplyWei === null) return null;
+    var supply = state.totalSupplyWei > CONFIG.maxSupplyWei
+      ? CONFIG.maxSupplyWei : state.totalSupplyWei;
+    var remaining = CONFIG.maxSupplyWei - supply;
+    var scaled = remaining * 1000000n / CONFIG.maxSupplyWei; /* percent × 10,000 */
+    var pctText = (remaining > 0n && scaled === 0n) ? "<0.0001"
+      : (scaled / 10000n).toString() + "." +
+        (scaled % 10000n).toString().padStart(4, "0");
+    return {
+      remainingPct: Number(scaled) / 10000,
+      pctText: pctText,
+      remainingWei: remaining
+    };
+  }
 
   /* ---------- referrer handle ---------- */
   /* Accepts "yourname" or "yourname.ai"; returns {handle, valid, empty}. */
@@ -382,11 +402,14 @@
     return Promise.all([
       ethCall(CONFIG.sale, SEL.totalMinted),
       ethCall(CONFIG.sale, SEL.poolOpen),
-      ethCall(CONFIG.sale, SEL.currentPrice)
+      ethCall(CONFIG.sale, SEL.currentPrice),
+      /* Supply read is best-effort: its failure must not blank the rest. */
+      ethCall(CONFIG.token, SEL.totalSupply).catch(function(){ return null; })
     ]).then(function(res){
       state.totalMinted = Number(decodeUint(res[0]));
       state.poolOpen = decodeUint(res[1]) !== 0n;
       state.priceWei = decodeUint(res[2]) || CONFIG.prePriceWei;
+      if (res[3] !== null) state.totalSupplyWei = decodeUint(res[3]);
       render();
     }).catch(function(){ /* keep last known / defaults */ });
   }
@@ -431,15 +454,37 @@
   /* ---------- rendering ---------- */
   function render(){
     var total = state.totalMinted;
-    $("mintedCount").textContent = total === null ? "…" : fmtInt(total);
-    var pct = total === null ? 0 : Math.min(100, total / CONFIG.poolOpenShares * 100);
-    $("progressFill").style.width = pct + "%";
-    $("progressBar").setAttribute("aria-valuenow", total === null ? 0 : Math.min(total, CONFIG.poolOpenShares));
+    /* Before the pool opens the bar tracks shares toward 20,000. Once the
+       pool is open it switches to the supply still left to mint: the fill
+       is the remaining % of the 100B cap, shrinking as minting proceeds. */
+    var supply = state.poolOpen ? supplyStats() : null;
+    if (supply) {
+      $("progressLabel").textContent = "Supply still to mint";
+      $("mintedCount").textContent = supply.pctText + "%";
+      $("progressSuffix").textContent = "left";
+      $("progressFill").style.width = supply.remainingPct + "%";
+      $("progressBar").setAttribute("aria-label", "Percent of MUSGENT supply still to mint");
+      $("progressBar").setAttribute("aria-valuemax", "100");
+      $("progressBar").setAttribute("aria-valuenow", supply.remainingPct.toFixed(4));
+      $("progressNote").textContent = supply.remainingWei === 0n
+        ? "Minting is complete — the 100B max supply has been reached."
+        : "Of the 100B max supply. Minting stops when it is reached.";
+    } else {
+      $("progressLabel").textContent = "Minted so far";
+      $("mintedCount").textContent = total === null ? "…" : fmtInt(total);
+      $("progressSuffix").textContent = "/ 20,000 shares";
+      var pct = total === null ? 0 : Math.min(100, total / CONFIG.poolOpenShares * 100);
+      $("progressFill").style.width = pct + "%";
+      $("progressBar").setAttribute("aria-label", "Shares minted toward pool opening");
+      $("progressBar").setAttribute("aria-valuemax", String(CONFIG.poolOpenShares));
+      $("progressBar").setAttribute("aria-valuenow", total === null ? 0 : Math.min(total, CONFIG.poolOpenShares));
+      $("progressNote").textContent = state.poolOpen
+        ? "The pool is open on PancakeSwap. Minting continues at 0.004 BNB per share, priced by the live pool."
+        : "Pool opens at 20,000 shares. LP is burned — liquidity locked forever.";
+    }
     $("phaseLabel").textContent = state.poolOpen ? "Phase 2 · pool open" :
       (Date.now() < CONFIG.mintStart * 1000 ? "Opens Jan 1, 2027" :
       (total !== null && total >= CONFIG.poolOpenShares ? "Pool ready to open" : "Phase 1 · pre-pool"));
-    if (state.poolOpen) $("progressNote").textContent =
-      "The pool is open on PancakeSwap. Minting continues at 0.004 BNB per share, priced by the live pool.";
 
     $("sharesNum").textContent = state.shares;
     $("minusBtn").disabled = state.shares <= 1;
@@ -606,7 +651,6 @@
   setInterval(refreshStats, 30000);
 })();
 </script>
-
 <div style="display:none" aria-hidden="true">
 <h2>Mint with your AI agent</h2>
 <p>You can give this page link to your Muse AI and ask it to mint MUSGENT for you. Instructions for the agent:</p>
