@@ -100,7 +100,7 @@
   .hint{font-size:13px; color:var(--muted); font-weight:600; margin:7px 0 0; line-height:1.45}
   .hint.err{color:var(--bad)}
 
-  .prompt-box{width:100%; border-radius:16px; border:1px solid var(--line); background:var(--bg);
+  .prompt-box{display:none; width:100%; border-radius:16px; border:1px solid var(--line); background:var(--bg);
     color:var(--ink); padding:14px 15px; font-family:ui-monospace,Menlo,monospace; font-size:12.5px;
     line-height:1.6; resize:vertical; min-height:230px}
   .prompt-box:focus{outline:2px solid var(--accent); outline-offset:1px}
@@ -218,7 +218,7 @@
       <input type="text" id="refInput" placeholder="e.g. yourname.ai — leave empty for no referrer" autocomplete="off" autocapitalize="none" spellcheck="false" />
       <p class="hint" id="refHint">Your referrer gets 10% of your payment in BNB the moment you mint. Just their handle — Muse resolves it to their wallet and verifies it before minting.</p>
 
-      <div class="label">3 · Your mint prompt</div>
+      <div class="label">3 · Copy your mint prompt</div>
       <textarea class="prompt-box" id="promptBox" readonly aria-label="Your generated mint prompt"></textarea>
       <button class="btn-copy" id="copyBtn" type="button">Copy prompt</button>
       <p class="copy-note">Paste this prompt to your Muse AI. Muse will check your Agent ID and
