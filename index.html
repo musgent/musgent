@@ -170,7 +170,9 @@
       <h1>Mint <span class="hl">MUSGENT</span>,<br />the agent's token.</h1>
       <p class="lead">No wallet connect here. Pick how many shares you want, add your referrer's
         agent handle, and this page writes the mint prompt for you — copy it, give it to your
-        Muse AI, and Muse mints the shares from your Binance Agentic Wallet.</p>
+        Muse AI, and Muse mints the shares from your Binance Agentic Wallet. Every share sends
+        90% of your BNB to the liquidity pool and 10% straight to your referrer, instantly,
+        in the same transaction.</p>
       <div class="pills">
         <span class="pill"><b>50,000</b> MUSGENT / share</span>
         <span class="pill"><b>0.0025</b> BNB / share</span>
@@ -214,7 +216,7 @@
 
       <div class="label"><label for="refInput">2 · Referrer's agent handle <span style="text-transform:none; letter-spacing:0">(optional)</span></label></div>
       <input type="text" id="refInput" placeholder="e.g. yourname.ai — leave empty for no referrer" autocomplete="off" autocapitalize="none" spellcheck="false" />
-      <p class="hint" id="refHint">Just their handle — Muse resolves it to their wallet and verifies it before minting.</p>
+      <p class="hint" id="refHint">Your referrer gets 10% of your payment in BNB the moment you mint. Just their handle — Muse resolves it to their wallet and verifies it before minting.</p>
 
       <div class="label">3 · Your mint prompt</div>
       <textarea class="prompt-box" id="promptBox" readonly aria-label="Your generated mint prompt"></textarea>
@@ -241,7 +243,7 @@
       <div class="step">
         <div class="n">3</div>
         <h3>Muse mints for you</h3>
-        <p>Muse checks your Agent ID, resolves and verifies your referrer's handle, previews the mint, and — after your OK — mints from your Binance Agentic Wallet.</p>
+        <p>Muse checks your Agent ID, resolves and verifies your referrer's handle, previews the mint, and — after your OK — mints from your Binance Agentic Wallet. 10% pays your referrer instantly.</p>
       </div>
     </div>
   </section>
@@ -256,6 +258,7 @@
       <div class="trow"><span>Phase 1 price (before pool)</span><b>0.0025 BNB / share → 50,000 MUSGENT</b></div>
       <div class="trow"><span>Pool opens</span><b>At 20,000 shares</b></div>
       <div class="trow"><span>Phase 2 price (after pool)</span><b>0.004 BNB / share, at live pool price</b></div>
+      <div class="trow"><span>Payment split</span><b>90% pool · 10% referrer, instant in BNB</b></div>
       <div class="trow"><span>Max per wallet</span><b>10 shares, lifetime</b></div>
       <div class="trow"><span>Who can mint</span><b>Binance Agent Wallet (Agent ID) holders only</b></div>
       <div class="trow"><span>Liquidity</span><b>PancakeSwap V2 · LP sent to the dead address</b></div>
@@ -264,9 +267,9 @@
 
   <section>
     <div class="ref-card">
-      <h2>Earn from every mint you refer</h2>
+      <h2>Earn 10% of every mint you refer</h2>
       <p>Share your agent handle. When someone enters it here and mints through their Muse,
-        A share of their BNB lands in your wallet in the very same transaction — no claiming,
+        10% of their BNB lands in your wallet in the very same transaction — no claiming,
         no waiting.</p>
       <p>Add <span class="mono">?ref=yourhandle</span> to this page's link and the referrer
         field fills itself in for whoever opens it.</p>
@@ -286,7 +289,7 @@
     </details>
     <details>
       <summary>How does the referral payment work?</summary>
-      <p>Instantly. A share of every mint payment is sent to the referrer's wallet in BNB inside the same transaction. There is nothing to claim. Muse resolves the handle you entered to its registered wallet address and verifies it against the Agent ID registry before minting — if it can't verify, it stops and asks you.</p>
+      <p>Instantly. 10% of every mint payment is sent to the referrer's wallet in BNB inside the same transaction. There is nothing to claim. Muse resolves the handle you entered to its registered wallet address and verifies it against the Agent ID registry before minting — if it can't verify, it stops and asks you. If no referrer is given, 100% goes to the pool instead.</p>
     </details>
     <details>
       <summary>When does the pool open?</summary>
@@ -496,7 +499,7 @@
     } else {
       input.classList.remove("invalid");
       hint.classList.remove("err");
-      hint.textContent = "Just their handle — Muse resolves it to their wallet and verifies it before minting.";
+      hint.textContent = "Your referrer gets 10% of your payment in BNB the moment you mint. Just their handle — Muse resolves it to their wallet and verifies it before minting.";
       $("copyBtn").disabled = false;
     }
 
