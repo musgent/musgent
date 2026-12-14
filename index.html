@@ -425,28 +425,21 @@
       ? "tokens worth " + total + " " + CONFIG.currency + " at the live pool price"
       : fmtInt(CONFIG.tokensPerShare * n) + " MUSGENT";
     var lines = [
-      "Mint MUSGENT for me using my Binance Agentic Wallet.",
-      "",
-      "- Network: " + CONFIG.chainName + " (chainId " + CONFIG.chainId + "), paid in real " + CONFIG.currency,
-      "- Mint sale contract: " + CONFIG.sale,
-      "- Token contract: " + CONFIG.token,
-      "- Shares: " + n + " (max " + CONFIG.maxPerWallet + " per wallet, lifetime)",
-      "- Price: " + perShare + " " + CONFIG.currency + " per share — read currentPrice() from the sale contract and use that value; expected total: " + total + " " + CONFIG.currency,
-      "- I should receive: " + receive
+      "Mint " + n + " share" + (n > 1 ? "s" : "") + " of MUSGENT for me with my Binance Agentic Wallet (BSC, chainId " + CONFIG.chainId + ").",
+      "Mint contract: " + CONFIG.sale,
+      "Expected: " + total + " " + CONFIG.currency + " total (" + perShare + " per share), receive " + receive + "."
     ];
     if (Date.now() < CONFIG.mintStart * 1000) {
-      lines.push("- Mint opens January 1, 2027 at 16:00 UTC (unix " + CONFIG.mintStart + "). Minting reverts before that time — check mintStart() on the sale contract and do not send the transaction until minting is open.");
+      lines.push("Mint opens January 1, 2027, 16:00 UTC — do not send before that.");
     }
     if (!ref.empty && ref.valid) {
-      lines.push("- Referrer agent handle: " + ref.handle + ".ai — resolve this handle to the wallet address registered for it in the Agent ID registry (" + CONFIG.agentRegistry + " on BSC mainnet) and verify that handleOf(address) returns \"" + ref.handle + "\" before using it. If you cannot resolve or verify the handle, stop and ask me — do not guess an address.");
+      lines.push("Referrer: " + ref.handle + ".ai — resolve it via the Agent ID registry (" + CONFIG.agentRegistry + ") and verify handleOf(address) = \"" + ref.handle + "\"; if you can't, stop and ask me.");
     } else {
-      lines.push("- Referrer: none — use the zero address as referrer, so 100% of the payment goes to the pool.");
+      lines.push("Referrer: none (zero address).");
     }
     lines.push(
-      "- Call mint(" + n + ", referrerAddress) on the sale contract with exactly the total value. 90% of the payment stays for the liquidity pool and 10% is paid instantly to the referrer in the same transaction.",
-      "- Before sending, check: my wallet has an Agent ID (minting reverts without one), mintedBy(myAddress) + " + n + " is at most " + CONFIG.maxPerWallet + ", and my " + CONFIG.currency + " balance covers the total plus gas.",
-      "- Show me a preview first — shares, total " + CONFIG.currency + ", referrer handle and resolved address, and expected MUSGENT — and wait for my confirmation before executing. Never ask for my private key.",
-      "- After minting, tell me the transaction hash, how much MUSGENT I received, and how much " + CONFIG.currency + " the referrer got."
+      "Before minting, read currentPrice() on-chain and check my Agent ID, share cap (max " + CONFIG.maxPerWallet + "/wallet) and BNB balance. Show me a preview and wait for my confirmation.",
+      "Then call mint(" + n + ", referrer) with value = " + n + " × currentPrice(), and report the tx hash, MUSGENT received and referrer payment."
     );
     return lines.join("\n");
   }
