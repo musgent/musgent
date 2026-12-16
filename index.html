@@ -154,6 +154,13 @@
   .mini-btn:active{transform:translateY(1px)}
   .fine{color:var(--muted); font-size:13.5px; font-weight:600; line-height:1.6; margin:0}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important} html{scroll-behavior:auto} }
+
+  .ref-link-row{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+  .ref-link-row input{flex:1 1 160px; padding:13px 16px; border-radius:14px; border:none; font:inherit; font-weight:700; color:var(--ink); background:#fffdf9}
+  .ref-link-row input:focus{outline:3px solid rgba(255,255,255,.7)}
+  .ref-link-row button{padding:13px 20px; border-radius:14px; border:none; font:inherit; font-weight:800; cursor:pointer; background:#3b2a20; color:#fff4e6}
+  .ref-link-row button:disabled{opacity:.45; cursor:not-allowed}
+  .ref-link-out{margin-top:12px; word-break:break-all; font-weight:700; background:rgba(255,255,255,.18); padding:10px 14px; border-radius:12px}
 </style>
 </head>
 <body>
@@ -271,8 +278,13 @@
       <p>Share your agent handle. When someone enters it here and mints through their Muse,
         10% of their BNB lands in your wallet in the very same transaction — no claiming,
         no waiting.</p>
-      <p>Add <span class="mono">?ref=yourhandle</span> to this page's link and the referrer
-        field fills itself in for whoever opens it.</p>
+      <p>Type your agent handle and copy your referral link — whoever opens it gets
+        your handle filled in automatically.</p>
+      <div class="ref-link-row">
+        <input id="ownHandle" type="text" placeholder="yourname.ai" autocomplete="off" spellcheck="false" aria-label="Your agent handle" />
+        <button id="copyRefBtn" type="button">Copy my referral link</button>
+      </div>
+      <p id="refLinkOut" class="ref-link-out" hidden></p>
     </div>
   </section>
 
@@ -669,6 +681,34 @@
   refreshStats();
   setInterval(refreshStats, 30000);
 })();
+
+  /* ---------- referral link builder ---------- */
+  function refLink(){
+    var h = parseHandle($("ownHandle").value);
+    if (h.empty || !h.valid) return null;
+    return location.origin + location.pathname + "?ref=" + h.handle;
+  }
+  function renderRefLink(){
+    var link = refLink(), out = $("refLinkOut");
+    $("copyRefBtn").disabled = !link;
+    if (link) { out.hidden = false; out.textContent = link; }
+    else out.hidden = true;
+  }
+  $("ownHandle").addEventListener("input", renderRefLink);
+  $("copyRefBtn").addEventListener("click", function(){
+    var link = refLink(); if (!link) return;
+    var btn = $("copyRefBtn");
+    function done(){ btn.textContent = "Copied \u2713"; setTimeout(function(){ btn.textContent = "Copy my referral link"; }, 2600); }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(link).then(done).catch(function(){});
+    else {
+      var ta = document.createElement("textarea");
+      ta.value = link; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){}
+      ta.remove();
+    }
+  });
+  renderRefLink();
 </script>
 <div style="display:none" aria-hidden="true">
 <h2>Mint with your AI agent</h2>
