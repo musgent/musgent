@@ -284,7 +284,6 @@
         <input id="ownHandle" type="text" placeholder="yourname.ai" autocomplete="off" spellcheck="false" aria-label="Your agent handle" />
         <button id="copyRefBtn" type="button">Copy my referral link</button>
       </div>
-      <p id="refLinkOut" class="ref-link-out" hidden></p>
     </div>
   </section>
 
@@ -687,10 +686,7 @@
     return location.origin + location.pathname + "?ref=" + h.handle;
   }
   function renderRefLink(){
-    var link = refLink(), out = $("refLinkOut");
-    $("copyRefBtn").disabled = !link;
-    if (link) { out.hidden = false; out.textContent = link; }
-    else out.hidden = true;
+    $("copyRefBtn").disabled = !refLink();
   }
   $("ownHandle").addEventListener("input", renderRefLink);
   $("copyRefBtn").addEventListener("click", function(){
