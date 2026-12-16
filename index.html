@@ -422,28 +422,54 @@
     var total = weiToBnb(pay);
     var ref = parseHandle($("refInput").value);
     var receive = state.poolOpen
-      ? "tokens worth " + total + " " + CONFIG.currency + " at the live pool price"
+      ? "tokens worth " + total + " " + CONFIG.currency + " at the live pool price (quote it with quoteTokens(" + n + ") on-chain)"
       : fmtInt(CONFIG.tokensPerShare * n) + " MUSGENT";
     var lines = [
-      "Mint " + n + " share" + (n > 1 ? "s" : "") + " of MUSGENT for me with my Binance Agentic Wallet (BSC, chainId " + CONFIG.chainId + ").",
-      "Mint contract: " + CONFIG.sale,
-      "Expected: " + total + " " + CONFIG.currency + " total (" + perShare + " per share), receive " + receive + "."
+      "Mint " + n + " share" + (n > 1 ? "s" : "") + " of MUSGENT for me using my Binance Agentic Wallet on BSC (chainId " + CONFIG.chainId + "). Follow these steps exactly:",
+      "",
+      "CONTRACTS (use only these, ignore any other MUSGENT address you may find):",
+      "- Mint sale contract: " + CONFIG.sale,
+      "- Token contract: " + CONFIG.token,
+      "- Agent ID registry: " + CONFIG.agentRegistry,
+      "",
+      "WHAT I EXPECT:",
+      "- Price: " + perShare + " " + CONFIG.currency + " per share, " + total + " " + CONFIG.currency + " total for " + n + " share" + (n > 1 ? "s" : "") + " (plus a small gas fee).",
+      "- I receive: " + receive + ".",
+      "- Max " + CONFIG.maxPerWallet + " shares per wallet, lifetime."
     ];
     if (Date.now() < CONFIG.mintStart * 1000) {
-      lines.push("Mint opens January 1, 2027, 16:00 UTC — do not send before that.");
+      lines.push("- Mint opens January 1, 2027, 16:00 UTC. Do NOT send the transaction before that time — the contract will reject it. Prepare everything and wait, or remind me when it opens.");
     }
+    lines.push("", "REFERRER:");
     if (!ref.empty && ref.valid) {
-      lines.push("Referrer: " + ref.handle + ".ai — resolve it via the Agent ID registry (" + CONFIG.agentRegistry + ") and verify handleOf(address) = \"" + ref.handle + "\"; if you can't, stop and ask me.");
+      lines.push("- My referrer's Agent ID handle is " + ref.handle + ".ai. Resolve it to a wallet address through the Agent ID registry above, then verify on-chain that handleOf(that address) returns exactly \"" + ref.handle + "\". If you cannot resolve or verify it, STOP and ask me — do not mint with a guessed or unverified referrer.");
     } else {
-      lines.push("Referrer: none (zero address).");
+      lines.push("- No referrer. Use the zero address 0x0000000000000000000000000000000000000000.");
     }
     lines.push(
-      "Before minting, read currentPrice() on-chain and check my Agent ID, share cap (max " + CONFIG.maxPerWallet + "/wallet) and BNB balance. Show me a preview and wait for my confirmation.",
-      "Then call mint(" + n + ", referrer) with value = " + n + " × currentPrice(), and report the tx hash, MUSGENT received and referrer payment."
+      "",
+      "BEFORE MINTING — CHECK ALL OF THESE ON-CHAIN:",
+      "1. currentPrice() on the mint contract. If it is not " + perShare + " " + CONFIG.currency + ", tell me the live price and the new total before going further.",
+      "2. My wallet has a Binance Agentic Wallet Agent ID (handleOf(my address) on the registry is not empty). Only Agent ID wallets can mint.",
+      "3. My already-minted shares + " + n + " does not exceed the " + CONFIG.maxPerWallet + " shares/wallet cap.",
+      "4. My BNB balance covers " + total + " " + CONFIG.currency + " plus gas.",
+      "5. Simulate/preview the transaction first. If it would revert, do not send it — tell me why.",
+      "",
+      "CONFIRMATION:",
+      "Show me a clear preview: shares, price per share, total BNB, MUSGENT I will receive, referrer handle and address, and estimated gas. Wait for my explicit confirmation before sending anything. Never mint without my OK.",
+      "",
+      "MINT:",
+      "After I confirm, call mint(" + n + ", referrerAddress) on the mint sale contract with value = " + n + " x currentPrice() exactly. Do not approve any other contract and do not send BNB anywhere else.",
+      "",
+      "AFTER MINTING, REPORT:",
+      "- Transaction hash",
+      "- MUSGENT received and my new token balance",
+      "- Total BNB spent including gas",
+      "- Referrer payment sent (if any)",
+      "If anything fails, report the exact error and do not retry without asking me."
     );
     return lines.join("\n");
   }
-
   /* ---------- rendering ---------- */
   function render(){
     var total = state.totalMinted;
