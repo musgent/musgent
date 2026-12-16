@@ -155,10 +155,10 @@
   .fine{color:var(--muted); font-size:13.5px; font-weight:600; line-height:1.6; margin:0}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important} html{scroll-behavior:auto} }
 
-  .ref-link-row{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
-  .ref-link-row input{flex:1 1 160px; padding:13px 16px; border-radius:14px; border:none; font:inherit; font-weight:700; color:var(--ink); background:#fffdf9}
+  .ref-link-row{display:flex; flex-direction:column; gap:10px; margin-top:14px}
+  .ref-link-row input{width:100%; padding:13px 16px; border-radius:14px; border:none; font:inherit; font-weight:700; color:var(--ink); background:#fffdf9}
   .ref-link-row input:focus{outline:3px solid rgba(255,255,255,.7)}
-  .ref-link-row button{padding:13px 20px; border-radius:14px; border:none; font:inherit; font-weight:800; cursor:pointer; background:#3b2a20; color:#fff4e6}
+  .ref-link-row button{width:100%; padding:13px 20px; border-radius:14px; border:none; font:inherit; font-weight:800; cursor:pointer; background:#3b2a20; color:#fff4e6}
   .ref-link-row button:disabled{opacity:.45; cursor:not-allowed}
   .ref-link-out{margin-top:12px; word-break:break-all; font-weight:700; background:rgba(255,255,255,.18); padding:10px 14px; border-radius:12px}
 </style>
