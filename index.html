@@ -350,7 +350,9 @@
   /* ---- BSC mainnet deployment (deployed 2026-12-12) ---- */
   var CONFIG = {
     chainId: 56, chainName: "BSC Mainnet", currency: "BNB",
-    rpc: "https://bsc-dataseed.binance.org",
+    rpcs: ["https://bsc-dataseed.binance.org",
+           "https://bsc-dataseed1.bnbchain.org",
+           "https://bsc-dataseed2.bnbchain.org"],
     explorer: "https://bscscan.com",
     token: "0x650Dc47070899c711aFa5D6B89D5C708ae310a32",
     sale:  "0x5e252f85C97463dD384ac42Cd063C1197e83a246",
@@ -406,12 +408,17 @@
   }
 
   /* ---------- read-only chain calls over public RPC (no wallet needed) ---------- */
-  function ethCall(to, data){
-    return fetch(CONFIG.rpc, { method:"POST", headers:{"Content-Type":"application/json"},
+  function ethCall(to, data, idx){
+    idx = idx || 0;
+    return fetch(CONFIG.rpcs[idx], { method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ jsonrpc:"2.0", id:1, method:"eth_call",
         params:[{ to:to, data:data }, "latest"] }) })
       .then(function(r){ return r.json(); })
-      .then(function(j){ if (j.error) throw new Error(j.error.message || "RPC error"); return j.result; });
+      .then(function(j){ if (j.error) throw new Error(j.error.message || "RPC error"); return j.result; })
+      .catch(function(e){
+        if (idx + 1 < CONFIG.rpcs.length) return ethCall(to, data, idx + 1);
+        throw e;
+      });
   }
   function decodeUint(hex){ return hex && hex !== "0x" ? BigInt(hex) : 0n; }
 
